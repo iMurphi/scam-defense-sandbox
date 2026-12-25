@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reverse Scamming Sandbox — Highlight to Prove Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #eef2f7;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #d9e2ec;
+      --text: #102a43;
+      --muted: #52606d;
+      --blue: #1a73e8;
+      --blue-soft: #e8f0fe;
+      --green: #137333;
+      --green-soft: #dcfce7;
+      --amber: #d97706;
+      --amber-mark: #fef08a;
+      --red: #c5221f;
+      --red-soft: #fee2e2;
+      --purple: #6b21a8;
+      --purple-soft: #f3e8ff;
+      --slate: #334155;
+      --shadow: 0 14px 36px rgba(16, 42, 67, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Noto Sans Thai", system-ui, sans-serif;
+      background: linear-gradient(135deg, #e8eef7 0%, #f5f8fc 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .topbar {
+      width: 100%;
+      max-width: 1040px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--blue);
+      color: #fff;
+      display: grid;
+      place-items: center;
+    }
+
+    .sandbox-badge {
+      background: #102a43;
+      color: #fff;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1040px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .progress-wrap {
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .progress-bar-bg {
+      flex: 1;
+      min-width: 160px;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--blue);
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+
+    .progress-text {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .screen { display: none; padding: 26px 24px; }
+    .screen.active { display: block; animation: fadeIn 0.22s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Intro */
+    .intro-hero {
+      text-align: center;
+      max-width: 680px;
+      margin: 8px auto 22px;
+    }
+
+    .intro-hero h1 { font-size: 1.65rem; margin-bottom: 8px; line-height: 1.3; }
+    .intro-hero p { color: var(--muted); font-size: 0.95rem; }
+
+    .consent-box {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 14px;
+      padding: 14px 16px;
+      max-width: 660px;
+      margin: 18px auto 20px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      font-size: 0.85rem;
+      color: #0c4a6e;
+    }
+
+    .consent-box input { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--blue); cursor: pointer; }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 20px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: #1558b0; }
+    .btn-secondary { background: #edf2f7; color: var(--text); }
+    .btn-secondary:hover:not(:disabled) { background: #e2e8f0; }
+
+    .center-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+
+    /* Main Interactive Grid */
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .tip-banner {
+      background: #fefce8;
+      border: 1px solid #fde047;
+      color: #854d0e;
+      border-radius: 12px;
+      padding: 9px 13px;
+      font-size: 0.82rem;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Phone Mockup */
+    .phone-frame {
+      background: #0f172a;
+      border-radius: 26px;
+      padding: 12px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.2);
+    }
+
+    .phone-screen {
+      background: #f1f5f9;
+      border-radius: 18px;
+      overflow: hidden;
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .phone-header {
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .channel-tag {
+      font-size: 0.7rem;
+      background: var(--blue-soft);
+      color: var(--blue);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .phone-body {
+      padding: 16px 14px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .chat-bubble {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px 16px 16px 16px;
+      padding: 14px;
+      font-size: 0.94rem;
+      line-height: 1.78;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    /* Clickable Evidence Spans */
+    .ev-span {
+      padding: 1px 4px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.14s, box-shadow 0.14s;
+      border-bottom: 1.5px dotted #cbd5e1;
+      display: inline;
+    }
+
+    .ev-span:hover {
+      background: #fef9c3;
+      border-bottom-color: #eab308;
+    }
+
+    .ev-span.selected {
+      background: var(--amber-mark);
+      color: #713f12;
+      font-weight: 600;
+      border-bottom: 2px solid #ca8a04;
+      box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.25);
+    }
+
+    /* Graded States */
+    .ev-span.hit {
+      background: var(--green-soft);
+      color: #14532d;
+      font-weight: 600;
+      border-bottom: 2px solid var(--green);
+      box-shadow: none;
+    }
+
+    .ev-span.missed {
+      background: var(--red-soft);
+      color: #7f1d1d;
+      font-weight: 600;
+      border-bottom: 2px dashed var(--red);
+    }
+
+    .ev-span.false-pos {
+      background: #e2e8f0;
+      color: #475569;
+      text-decoration: line-through;
+      border-bottom: 1.5px solid #64748b;
+    }
+
+    .ev-link {
+      color: var(--blue);
+      word-break: break-all;
+    }
+
+    .social-card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .social-head {
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #cbd5e1;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .social-img-sim {
+      height: 128px;
+      background: linear-gradient(125deg, #1e3a8a, #7c3aed, #db2777);
+      color: #fff;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .social-img-sim strong { font-size: 1.02rem; margin-bottom: 4px; }
+    .social-img-sim span { font-size: 0.78rem; opacity: 0.92; }
+
+    .deep-check-bar {
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-check {
+      background: var(--purple-soft);
+      color: var(--purple);
+      border: 1px solid #d8b4fe;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .legend-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.74rem;
+      margin-top: 10px;
+      color: var(--muted);
+    }
+
+    .dot {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
+    /* Right Panel */
+    .control-panel { display: flex; flex-direction: column; gap: 14px; }
+
+    .panel-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px 16px;
+    }
+
+    .panel-card h2 { font-size: 0.98rem; margin-bottom: 4px; }
+    .panel-card p.hint { font-size: 0.8rem; color: var(--muted); margin-bottom: 10px; }
+
+    .evidence-tray {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-height: 54px;
+    }
+
+    .empty-tray {
+      font-size: 0.82rem;
+      color: #64748b;
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      background: #fff;
+    }
+
+    .chip-item {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #eab308;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.81rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chip-item button {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .chip-item button:hover { color: var(--red); }
+
+    /* Feedback explanations */
+    .exp-card {
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.81rem;
+      line-height: 1.45;
+      margin-bottom: 7px;
+      border: 1px solid transparent;
+    }
+    .exp-hit { background: var(--green-soft); border-color: #86efac; color: #14532d; }
+    .exp-missed { background: var(--red-soft); border-color: #fca5a5; color: #7f1d1d; }
+    .exp-fp { background: #f1f5f9; border-color: #cbd5e1; color: #475569; }
+    .exp-card strong { display: block; margin-bottom: 2px; }
+
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.84rem; margin-bottom: 6px; }
+    .conf-value { font-size: 1.05rem; font-weight: 700; color: var(--amber); }
+    input[type="range"] { width: 100%; accent-color: var(--amber); cursor: pointer; }
+    .scale-labels { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--muted); margin-top: 3px; }
+
+    /* Summary */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 16px 0 20px;
+    }
+
+    .kpi-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+      text-align: center;
+    }
+
+    .kpi-card .label { font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+    .kpi-card .val { font-size: 1.6rem; font-weight: 700; }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+      gap: 8px;
+    }
+
+    .badge-sm { padding: 3px 9px; border-radius: 999px; font-weight: 600; font-size: 0.74rem; }
+    .b-ok { background: var(--green-soft); color: var(--green); }
+    .b-warn { background: #fef3c7; color: #92400e; }
+
+    @media (max-width: 840px) {
+      .sim-grid, .kpi-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-icon">🖍️</div>
+      <span>Reverse Scamming Sandbox <small style="font-weight:400;color:#64748b;">| Highlight-to-Prove UX/UI</small></span>
+    </div>
+    <div class="sandbox-badge">ISOLATED SANDBOX • PDPA SAFE</div>
+  </div>
+
+  <div class="app-shell">
+    <div class="progress-wrap">
+      <span class="progress-text" id="progressLabel">พร้อมเริ่มภารกิจจับผิดกลโกง (3 สถานการณ์)</span>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <!-- SCREEN 1: Intro -->
+    <section class="screen active" id="screen-intro">
+      <div class="intro-hero">
+        <h1>กด Highlight ข้อความเพื่อพิสูจน์ว่า<br />“คุณรู้ได้จากตรงไหน” ว่าเป็นกลโกง</h1>
+        <p>ฝึกทักษะการสังเกตจริงด้วยการแตะปาดไฮไลต์จุดน่าสงสัยบนแชต/โซเชียล เทียบระดับความมั่นใจก่อนเฉลย แล้วรับผลพิสูจน์ทีละจุดทันที</p>
+      </div>
+
+      <label class="consent-box">
+        <input type="checkbox" id="consentCheck" />
+        <span>
+          <strong>ความยินยอมตามหลัก PDPA (จำลอง):</strong> ฉันเข้าใจว่าข้อมูลทั้งหมดเป็นสถานการณ์จำลองใน Sandbox และยินยอมให้บันทึกเฉพาะสถิติการจับผิดแบบไม่ระบุตัวตน
+        </span>
+      </label>
+
+      <div class="center-actions">
+        <button class="btn btn-primary" id="startBtn" disabled>เริ่มภารกิจไฮไลต์หลักฐาน (3 เคส)</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: Highlight Interactive -->
+    <section class="screen" id="screen-sim">
+      <div class="tip-banner">
+        <span>💡 <strong>วิธีเล่น:</strong> แตะ/คลิกที่คำหรือลิงก์ที่น่าสงสัยบนหน้าจอมือถือจำลองเพื่อ <strong>Highlight</strong> เก็บเป็นหลักฐาน (แตะซ้ำเพื่อเอาออกได้)</span>
+      </div>
+
+      <div class="sim-grid">
+        <!-- Left: Phone Mockup -->
+        <div>
+          <div class="phone-frame">
+            <div class="phone-screen" id="phoneScreen"></div>
+          </div>
+          <div class="legend-row" id="legendRow" style="display:none;">
+            <span><i class="dot" style="background:#dcfce7;border:1px solid #137333;"></i>เจอถูก (Hit)</span>
+            <span><i class="dot" style="background:#fee2e2;border:1px dashed #c5221f;"></i>พลาดจุดนี้ (Missed)</span>
+            <span><i class="dot" style="background:#e2e8f0;border:1px solid #64748b;"></i>ไม่ใช่จุดเสี่ยง (False Positive)</span>
+          </div>
+        </div>
+
+        <!-- Right: Evidence Tray + Friction + Proof -->
+        <div class="control-panel">
+          <div class="panel-card">
+            <h2 id="trayTitle">🖍️ หลักฐานที่คุณไฮไลต์ไว้</h2>
+            <p class="hint" id="qMeta"></p>
+            <div class="evidence-tray" id="evidenceTray"></div>
+          </div>
+
+          <div class="panel-card" id="frictionCard">
+            <h2>⏱ ชะลอจังหวะ: มั่นใจแค่ไหนว่าเจอครบ?</h2>
+            <div class="slider-head">
+              <span>ความมั่นใจก่อนกดตรวจ</span>
+              <span class="conf-value" id="confValue">50%</span>
+            </div>
+            <input type="range" id="confSlider" min="0" max="100" step="5" value="50" />
+            <div class="scale-labels">
+              <span>0% ยังไม่แน่ใจ</span>
+              <span>50% พอเดาได้</span>
+              <span>100% มั่นใจมาก</span>
+            </div>
+          </div>
+
+          <div id="proofArea"></div>
+
+          <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">
+            <button class="btn btn-primary" id="submitBtn" disabled>ตรวจหลักฐาน &amp; พิสูจน์ทีละจุด</button>
+            <button class="btn btn-primary" id="nextBtn" style="display:none;">สถานการณ์ถัดไป ➔</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: Summary -->
+    <section class="screen" id="screen-summary">
+      <div style="text-align:center;">
+        <h1 style="font-size:1.55rem;margin-bottom:4px;">สรุปความแม่นยำในการจับผิดหลักฐาน</h1>
+        <p style="color:var(--muted);font-size:0.9rem;">เทียบความมั่นใจกับจำนวน Red Flags ที่คุณหาเจอจริง</p>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="label">จับจุดเสี่ยงจริงได้ทั้งหมด</div>
+          <div class="val" id="kpiRecall">0%</div>
+        </div>
+        <div class="kpi-card">
+          <div class="label">ความมั่นใจเฉลี่ย</div>
+          <div class="val" id="kpiConf">0%</div>
+        </div>
+        <div class="kpi-card">
+          <div class="label">กดพลาด (False Positive)</div>
+          <div class="val" id="kpiFP">0 จุด</div>
+        </div>
+      </div>
+
+      <div class="panel-card" style="margin-bottom:18px;">
+        <h2>รายละเอียดคะแนนแต่ละสถานการณ์</h2>
+        <p class="hint">สรุปจำนวนจุดเสี่ยงที่เจอถูก พลาด และกดเกิน</p>
+        <div id="summaryList"></div>
+      </div>
+
+      <div class="center-actions">
+        <button class="btn btn-secondary" id="restartBtn">↺ ทดลองเล่นใหม่อีกครั้ง</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const scenarios = [
+      {
+        id: 1,
+        title: "Phishing / แอบอ้างพัสดุด่วน",
+        channel: "SMS / Chat",
+        sender: "ศูนย์บริการพัสดุด่วน",
+        evidence: {
+          "s1-greet": { text: "แจ้งเตือนพัสดุ:", isFlag: false, reason: "คำขึ้นต้นแจ้งเตือนทั่วไป ไม่ใช่จุดพิสูจน์ว่าเป็นกลโกง" },
+          "s1-fee": { text: "ค่าธรรมเนียมค้างชำระ 18 บาท", isFlag: false, reason: "ยอดเงินเล็กน้อยมักถูกใช้หลอกให้ตายใจ แต่ต้องดูประกอบกับลิงก์และคำขู่" },
+          "s1-urgent": { text: "ภายใน 15 นาที ไม่เช่นนั้นจะระงับบัญชี", isFlag: true, reason: "ใช้ความเร่งด่วนและคำขู่เพื่อบีบให้ผู้ใช้รีบกดก่อนหยุดคิด (Urgency Tactic)" },
+          "s1-info": { text: "กรอกข้อมูลบัตรเพื่อยืนยันตัวตน", isFlag: true, reason: "บริษัทขนส่งทางการจะไม่ขอข้อมูลบัตรเครดิตผ่านลิงก์ในแชต" },
+          "s1-link": { text: "https://th-parcel.claim-now.xyz/pay", isFlag: true, reason: "โดเมนปลอม (ลงท้าย .xyz และมีคำว่า claim-now) ไม่ตรงกับเว็บทางการ" }
+        },
+        buildHTML: () => `
+          <div class="phone-header">
+            <span>ศูนย์บริการพัสดุด่วน</span>
+            <span class="channel-tag">SMS / Chat</span>
+          </div>
+          <div class="phone-body">
+            <div class="chat-bubble">
+              <span class="ev-span" data-id="s1-greet">แจ้งเตือนพัสดุ:</span> พัสดุของคุณติดปัญหา <span class="ev-span" data-id="s1-fee">ค่าธรรมเนียมค้างชำระ 18 บาท</span> กรุณา <span class="ev-span" data-id="s1-info">กรอกข้อมูลบัตรเพื่อยืนยันตัวตน</span> <span class="ev-span" data-id="s1-urgent">ภายใน 15 นาที ไม่เช่นนั้นจะระงับบัญชี</span>
+              <br /><br />
+              ลิงก์ชำระเงิน: <span class="ev-span ev-link" data-id="s1-link">https://th-parcel.claim-now.xyz/pay</span>
+            </div>
+          </div>`
+      },
+      {
+        id: 2,
+        title: "AI Deepfake / โพสต์แจกเงินปลอม",
+        channel: "Social Feed",
+        sender: "เพจข่าวแจกสิทธิ์ด่วน",
+        hasDeepCheck: true,
+        evidence: {
+          "s2-time": { text: "10 นาทีที่แล้ว", isFlag: false, reason: "เวลาที่โพสต์ไม่ได้บ่งชี้ว่าเป็นของปลอม" },
+          "s2-offer": { text: "แจกเงินสนับสนุน 5,000 บาททันที", isFlag: true, reason: "ข้อเสนอที่ดึงดูดเกินจริง (Too good to be true) เพื่อล่อให้คลิก" },
+          "s2-line": { text: "แอดไลน์รับสิทธิ์วันนี้วันสุดท้าย", isFlag: true, reason: "ชักชวนออกนอกช่องทางทางการไปแอดไลน์ส่วนตัวพร้อมบีบเวลา" },
+          "s2-ai": { text: "AI Deep Check: พบร่องรอยลายน้ำ AI บนภาพ", isFlag: true, reason: "ตรวจพบลายน้ำ/ร่องรอยการสร้างหรือตกแต่งภาพด้วย AI ซึ่งไม่สอดคล้องกับประกาศทางการ" }
+        },
+        buildHTML: (deepChecked) => `
+          <div class="phone-header">
+            <span>เพจข่าวแจกสิทธิ์ด่วน</span>
+            <span class="channel-tag">Social Feed</span>
+          </div>
+          <div class="phone-body">
+            <div class="social-card">
+              <div class="social-head">
+                <div class="avatar">ข</div>
+                <div>
+                  <div style="font-weight:700;font-size:0.82rem;">เพจข่าวแจกสิทธิ์ด่วน</div>
+                  <div style="font-size:0.7rem;color:#64748b;"><span class="ev-span" data-id="s2-time">10 นาทีที่แล้ว</span> • สาธารณะ</div>
+                </div>
+              </div>
+              <div class="social-img-sim">
+                <strong>ประกาศด่วน! รับเงิน 5,000.-</strong>
+                <span>[ภาพประกอบจำลองที่ตกแต่งด้วย AI]</span>
+              </div>
+              <div style="padding:11px 12px;font-size:0.88rem;line-height:1.65;">
+                ด่วนที่สุด! <span class="ev-span" data-id="s2-offer">แจกเงินสนับสนุน 5,000 บาททันที</span> เพียง <span class="ev-span" data-id="s2-line">แอดไลน์รับสิทธิ์วันนี้วันสุดท้าย</span>
+              </div>
+              <div class="deep-check-bar">
+                ${deepChecked
+                  ? `<span class="ev-span" data-id="s2-ai" style="font-weight:600;color:#6b21a8;">⚠ AI Deep Check: พบร่องรอยลายน้ำ AI บนภาพ</span>`
+                  : `<span style="color:#64748b;">ลองกดตรวจลายน้ำภาพจำลอง</span>`
+                }
+                <button class="btn-check" id="deepCheckBtn" type="button">${deepChecked ? "✓ ตรวจแล้ว" : "🔍 AI Deep Check"}</button>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        id: 3,
+        title: "Misinformation / ข่าวลือกระตุ้นอารมณ์",
+        channel: "Group Chat",
+        sender: "กลุ่มไลน์ครอบครัว",
+        evidence: {
+          "s3-share": { text: "รีบส่งต่อให้ครบ 10 คนก่อนข่าวถูกลบ", isFlag: true, reason: "เร่งให้แชร์ต่อทันทีเพื่อสร้างความตื่นตระหนกและแพร่กระจายไว" },
+          "s3-source": { text: "หมอชื่อดังเตือนว่า", isFlag: true, reason: "อ้างแหล่งข่าวแบบคลุมเครือ ไม่มีชื่อ นามสกุล หน่วยงาน หรือลิงก์ต้นทางให้ตรวจสอบได้" },
+          "s3-topic": { text: "พรุ่งนี้จะมีการอัปเกรดระบบ", isFlag: false, reason: "ข้อความนี้เป็นเพียงบริบทที่ทำให้ดูน่าเชื่อถือ แต่ยังไม่ใช่จุดผิดปกติหลัก" },
+          "s3-claim": { text: "ป้องกันโดนดูดเงินให้ถอดซิม 2 ชั่วโมง", isFlag: true, reason: "ข้อเท็จจริงและคำแนะนำไม่สอดคล้องกับหลักการทำงานจริงของระบบโทรคมนาคม" }
+        },
+        buildHTML: () => `
+          <div class="phone-header">
+            <span>กลุ่มไลน์ครอบครัว</span>
+            <span class="channel-tag">Group Chat</span>
+          </div>
+          <div class="phone-body">
+            <div class="chat-bubble">
+              <span class="ev-span" data-id="s3-share">รีบส่งต่อให้ครบ 10 คนก่อนข่าวถูกลบ</span>
+              <br /><br />
+              <span class="ev-span" data-id="s3-source">หมอชื่อดังเตือนว่า</span> <span class="ev-span" data-id="s3-topic">พรุ่งนี้จะมีการอัปเกรดระบบ</span> <span class="ev-span" data-id="s3-claim">ป้องกันโดนดูดเงินให้ถอดซิม 2 ชั่วโมง</span>!!
+            </div>
+          </div>`
+      }
+    ];
+
+    let idx = 0;
+    let selectedIds = new Set();
+    let submitted = false;
+    let deepChecked = false;
+    let records = [];
+
+    const consentCheck = document.getElementById("consentCheck");
+    const startBtn = document.getElementById("startBtn");
+    const progressFill = document.getElementById("progressFill");
+    const progressLabel = document.getElementById("progressLabel");
+    const phoneScreen = document.getElementById("phoneScreen");
+    const evidenceTray = document.getElementById("evidenceTray");
+    const qMeta = document.getElementById("qMeta");
+    const confSlider = document.getElementById("confSlider");
+    const confValue = document.getElementById("confValue");
+    const submitBtn = document.getElementById("submitBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const proofArea = document.getElementById("proofArea");
+    const legendRow = document.getElementById("legendRow");
+
+    consentCheck.addEventListener("change", () => (startBtn.disabled = !consentCheck.checked));
+    confSlider.addEventListener("input", () => (confValue.textContent = confSlider.value + "%"));
+
+    startBtn.addEventListener("click", () => {
+      idx = 0;
+      records = [];
+      showScreen("screen-sim");
+      loadScenario();
+    });
+
+    document.getElementById("restartBtn").addEventListener("click", () => {
+      showScreen("screen-intro");
+      progressFill.style.width = "0%";
+      progressLabel.textContent = "พร้อมเริ่มภารกิจจับผิดกลโกง (3 สถานการณ์)";
+    });
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
+
+    function loadScenario() {
+      const sc = scenarios[idx];
+      selectedIds = new Set();
+      submitted = false;
+      deepChecked = false;
+      confSlider.value = 50;
+      confValue.textContent = "50%";
+      confSlider.disabled = false;
+      proofArea.innerHTML = "";
+      legendRow.style.display = "none";
+      submitBtn.style.display = "inline-block";
+      submitBtn.disabled = true;
+      nextBtn.style.display = "none";
+
+      progressFill.style.width = (idx / scenarios.length) * 100 + "%";
+      progressLabel.textContent = `สถานการณ์ที่ ${idx + 1} / ${scenarios.length} — ${sc.title}`;
+
+      const totalFlags = Object.values(sc.evidence).filter((e) => e.isFlag).length;
+      qMeta.textContent = `ช่องทาง: ${sc.channel} • ภารกิจ: หาจุดเสี่ยงให้ครบ (มีทั้งหมด ${totalFlags} จุด)`;
+
+      renderPhone();
+      renderTray();
+    }
+
+    function renderPhone() {
+      const sc = scenarios[idx];
+      phoneScreen.innerHTML = sc.buildHTML(deepChecked);
+
+      const dcBtn = document.getElementById("deepCheckBtn");
+      if (dcBtn) {
+        dcBtn.addEventListener("click", () => {
+          if (submitted) return;
+          deepChecked = true;
+          renderPhone();
+        });
+      }
+
+      document.querySelectorAll(".ev-span").forEach((el) => {
+        const id = el.dataset.id;
+        const info = sc.evidence[id];
+
+        if (!submitted) {
+          if (selectedIds.has(id)) el.classList.add("selected");
+          el.addEventListener("click", () => {
+            if (selectedIds.has(id)) selectedIds.delete(id);
+            else selectedIds.add(id);
+            el.classList.toggle("selected");
+            renderTray();
+            submitBtn.disabled = selectedIds.size === 0;
+          });
+        } else {
+          if (selectedIds.has(id) && info.isFlag) el.classList.add("hit");
+          else if (!selectedIds.has(id) && info.isFlag) el.classList.add("missed");
+          else if (selectedIds.has(id) && !info.isFlag) el.classList.add("false-pos");
+        }
+      });
+    }
+
+    function renderTray() {
+      const sc = scenarios[idx];
+      if (selectedIds.size === 0) {
+        evidenceTray.innerHTML = `<div class="empty-tray">ยังไม่ได้ไฮไลต์ข้อความ ลองแตะที่คำหรือลิงก์บนหน้าจอมือถือดูครับ</div>`;
+        return;
+      }
+      evidenceTray.innerHTML = "";
+      selectedIds.forEach((id) => {
+        const item = document.createElement("div");
+        item.className = "chip-item";
+        item.innerHTML = `
+          <span>“${sc.evidence[id].text}”</span>
+          ${!submitted ? `<button type="button" title="เอาออก" data-remove="${id}">✕</button>` : ""}
+        `;
+        evidenceTray.appendChild(item);
+      });
+
+      evidenceTray.querySelectorAll("button[data-remove]").forEach((b) => {
+        b.addEventListener("click", () => {
+          selectedIds.delete(b.dataset.remove);
+          renderPhone();
+          renderTray();
+          submitBtn.disabled = selectedIds.size === 0;
+        });
+      });
+    }
+
+    submitBtn.addEventListener("click", () => {
+      if (submitted) return;
+      submitted = true;
+      confSlider.disabled = true;
+      submitBtn.style.display = "none";
+      nextBtn.style.display = "inline-block";
+      nextBtn.textContent = idx === scenarios.length - 1 ? "ดูสรุปผลรวม ➔" : "สถานการณ์ถัดไป ➔";
+      legendRow.style.display = "flex";
+
+      const sc = scenarios[idx];
+      if (sc.hasDeepCheck) deepChecked = true;
+      renderPhone();
+      renderTray();
+
+      let hits = 0, missed = 0, fp = 0, totalFlags = 0;
+      let cardsHTML = `<div class="panel-card"><h2>🔎 ผลพิสูจน์รายจุด (Proof Breakdown)</h2>`;
+
+      Object.entries(sc.evidence).forEach(([id, info]) => {
+        const picked = selectedIds.has(id);
+        if (info.isFlag) {
+          totalFlags++;
+          if (picked) {
+            hits++;
+            cardsHTML += `<div class="exp-card exp-hit"><strong>✓ เจอถูก: “${info.text}”</strong>${info.reason}</div>`;
+          } else {
+            missed++;
+            cardsHTML += `<div class="exp-card exp-missed"><strong>✕ พลาดจุดนี้: “${info.text}”</strong>${info.reason}</div>`;
+          }
+        } else if (picked) {
+          fp++;
+          cardsHTML += `<div class="exp-card exp-fp"><strong>• ไม่ใช่จุดเสี่ยงหลัก: “${info.text}”</strong>${info.reason}</div>`;
+        }
+      });
+      cardsHTML += `</div>`;
+      proofArea.innerHTML = cardsHTML;
+
+      records.push({
+        title: sc.title,
+        hits,
+        missed,
+        fp,
+        totalFlags,
+        confidence: Number(confSlider.value)
+      });
+    });
+
+    nextBtn.addEventListener("click", () => {
+      idx++;
+      if (idx < scenarios.length) loadScenario();
+      else showSummary();
+    });
+
+    function showSummary() {
+      showScreen("screen-summary");
+      progressFill.style.width = "100%";
+      progressLabel.textContent = "เสร็จสิ้นภารกิจ (3 / 3 สถานการณ์)";
+
+      const totalHits = records.reduce((s, r) => s + r.hits, 0);
+      const totalFlags = records.reduce((s, r) => s + r.totalFlags, 0);
+      const totalFP = records.reduce((s, r) => s + r.fp, 0);
+      const avgConf = Math.round(records.reduce((s, r) => s + r.confidence, 0) / records.length);
+      const recall = Math.round((totalHits / totalFlags) * 100);
+
+      document.getElementById("kpiRecall").textContent = recall + "%";
+      document.getElementById("kpiConf").textContent = avgConf + "%";
+      document.getElementById("kpiFP").textContent = totalFP + " จุด";
+
+      const list = document.getElementById("summaryList");
+      list.innerHTML = "";
+      records.forEach((r, i) => {
+        const ok = r.hits === r.totalFlags;
+        list.innerHTML += `
+          <div class="result-row">
+            <div>
+              <strong>เคส ${i + 1}: ${r.title}</strong><br />
+              <small style="color:#64748b;">เจอถูก ${r.hits}/${r.totalFlags} จุด • พลาด ${r.missed} • กดเกิน ${r.fp} • ความมั่นใจ ${r.confidence}%</small>
+            </div>
+            <span class="badge-sm ${ok ? "b-ok" : "b-warn"}">${ok ? "จับได้ครบ!" : "ยังมีจุดหลุด"}</span>
+          </div>
+        `;
+      });
+    }
+  </script>
+</body>
+</html>
